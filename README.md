@@ -4,7 +4,17 @@
 
 ## 切换多台 Ubuntu 电脑
 
-请先阅读 [多电脑接入指南](多电脑接入.md)。在新电脑运行 `bash join-computer.sh` 并按提示登记。安卓覆盖安装 3.18.0 后，点顶部 **切换电脑 → 添加电脑**，先输入 12 位电脑编号，再用 10 位配对码授权。登记后只需要目标电脑和云服务器在线。后文的原电脑部署、升级和旧入口迁移步骤无需在新电脑重复执行。
+请先阅读 [多电脑接入指南](多电脑接入.md)。在已登录 ChatGPT 桌面版的新电脑上按以下步骤部署。目录名中间有空格，请保留双引号。已克隆到此目录时，用 `git -C "$HOME/mobile codex" pull --ff-only` 代替克隆命令。
+
+```bash
+sudo apt update
+sudo apt install -y git openssh-client curl python3-pip
+git clone git@github.com:wangtao-bit/codex-mobile.git "$HOME/mobile codex"
+cd "$HOME/mobile codex"
+bash join-computer.sh
+```
+
+脚本自动下载并校验 Caddy。把新电脑打印的登记命令复制到原电脑执行，显示已登记后回新电脑按回车。安卓覆盖安装 3.18.0 后，点顶部 **切换电脑 → 添加电脑**，先输入 12 位电脑编号，再用 10 位配对码授权。登记后只需要目标电脑和云服务器在线。后文的原电脑部署、升级和旧入口迁移步骤无需在新电脑重复执行。
 
 ## 回答任务中的临时提问
 
@@ -174,7 +184,7 @@ bash setup-remote.sh
 bash start.sh status
 ```
 
-脚本检查 Caddy，缺失时下载并验证与本次部署一致的 SHA-256。官方下载内容变化时会停止，请核验新版本后再更新脚本。它使用独立的转发密钥，通过 `relay-cloud.sh` 在云端设置受限账户 `codex-relay`、SSH 转发规则和 `codex-relay.socket`。若云端已有不同公钥，脚本会停止。旧手机通过原入口迁移时，电脑还需保留原来的 Tailscale Serve 设置和 `~/.config/codex-mobile/previous-host`。缺少旧入口时，请用电脑上的 `bash start.sh migrate` 完成切换。更换电脑前须安排原密钥迁移或由管理员更新云端公钥。无需复制手机登录凭据。
+脚本检查 Caddy，缺失时使用安装包内校验过的二进制文件，或从官方发布页下载固定版本并核对压缩包的 SHA-512。它使用独立的转发密钥，通过 `relay-cloud.sh` 在云端设置受限账户 `codex-relay`、SSH 转发规则和 `codex-relay.socket`。若云端已有不同公钥，脚本会停止。旧手机通过原入口迁移时，电脑还需保留原来的 Tailscale Serve 设置和 `~/.config/codex-mobile/previous-host`。缺少旧入口时，请用电脑上的 `bash start.sh migrate` 完成切换。更换电脑前须安排原密钥迁移或由管理员更新云端公钥。无需复制手机登录凭据。
 
 公网 TCP 443 由云服务器转发到家中电脑的 `127.0.0.1:19443`。Caddy 自动申请和续期短期 IP 证书，无需开放 TCP 80 或手动安装证书。证书续期不影响配对。保持公网 IP 归自己使用，退还或更换 IP 前应撤销授权、停用旧入口并更新 App 的可信地址。请分别保管 SSH 密钥、Caddy 数据和安卓签名材料，不要打包或发给他人。
 

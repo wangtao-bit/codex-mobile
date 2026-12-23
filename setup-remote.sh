@@ -16,15 +16,7 @@ if [[ -e $config/relay.env && $(cat "$config/relay.env") != "RELAY_HOST=$host" ]
 fi
 ssh_admin=(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "ubuntu@$host")
 "${ssh_admin[@]}" 'sudo -n true'
-if [[ ! -x $bin/caddy ]]; then
-  tmp=$(mktemp "$bin/caddy.XXXXXXXX")
-  trap 'rm -f -- "$tmp"' EXIT
-  curl --proto '=https' --proto-redir '=https' -fLSs --max-time 180 'https://caddyserver.com/api/download?os=linux&arch=amd64' -o "$tmp"
-  echo "c468de07b32535af21407735ab1ef5063b593da1d6f218a4281cfc513083fba1  $tmp" | sha256sum -c - || {
-    echo '下载内容与已验证版本不同，请核对 Caddy 发布版本及校验值。' >&2; exit 1;
-  }
-  install -m700 "$tmp" "$bin/caddy"
-fi
+bash ./install-caddy.sh
 RELAY_HOST="$host" XDG_RUNTIME_DIR="/run/user/$UID" "$bin/caddy" adapt --config ./Caddyfile >/dev/null
 if [[ ! -e $key && ! -e $key.pub ]]; then
   ssh-keygen -q -t ed25519 -N '' -C codex-mobile-relay -f "$key"
