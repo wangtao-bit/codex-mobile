@@ -1,0 +1,43 @@
+{
+  "id": "/",
+  "name": "Codex Mobile",
+  "short_name": "Codex Mobile",
+  "lang": "zh-CN",
+  "description": "随时连接你的 Ubuntu 工作台，查看和继续 Codex 会话。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#f6f8fc",
+  "background_color": "#f6f8fc",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "codex": {
+    "version": "3.18.0",
+    "notes": "支持独立连接多台 Ubuntu 电脑。安卓请覆盖安装 App 3.18.0，点顶部「切换电脑」添加电脑。网页版从首页或配对页切换。保留原电脑配对和任务中的临时提问。",
+    "sha256": {
+      "/": "d42116834e3880a4e48ece8d89688c899a1f35f35a6e8e0666d36ca61ce165a8",
+      "/app.js": "27cb796537bb409e20c97e5a60a3b5a41657ad1360016f7dfc2d5d9883f04be0",
+      "/rich.js": "a7ade0bac540801bbcc53908de4bb0d3ebe0bd0e2153998038edb7b167267212",
+      "/style.css": "52eeb5322ef87c5d83f08e59d7d449309e540111c1019beaa51168d08c403085",
+      "/sw.js": "cf1fc46e815d77684fe4652d5d14129aa9f462e76055efabeada7d08ae37c621",
+      "/markdown-it.min.js": "494ba53db1aac9f676317dda7062bd9545b5f0bbe3f12b0ab1ab4f813825cfb0",
+      "/purify.min.js": "a13be6d8a4a810f42894a3112b219d642e403146100afee22d923a0ae9476d64",
+      "/cjk.min.js": "297d9a415f27efa43f0a621c3789902718440374c32754fb117cc50239b94ce4",
+      "/katex.min.js": "6b909443e6c8f6e5d24cc4872fe909a54770762047ae95e3f34f55ec2e6f6c3a",
+      "/horizon.png": "6564fd919fb3c35351e7cac1c31ba06353dad45769a77d8e80e5c1f160afac4e",
+      "/icon-192.png": "6b502dbeb68658be7c5aa181f488e3bb68e3f10aff4d62dd6fbce77655891170",
+      "/icon-512.png": "b0d5c10b585b37e9e4e16282e4ca8063e19213d33129d5a588d3d02cfc5706f7"
+    }
+  }
+}

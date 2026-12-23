@@ -1,0 +1,19 @@
+[Unit]
+Description=Codex Mobile end-to-end HTTPS
+Wants=codex-node-tunnel.service codex-mobile.service
+After=codex-node-tunnel.service codex-mobile.service
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=%h/.config/codex-mobile/relay.env
+Environment=XDG_DATA_HOME=%h/.local/share/codex-mobile
+Environment=XDG_CONFIG_HOME=%h/.config/codex-mobile
+WorkingDirectory=%h/mobile codex
+ExecStart=%h/.local/lib/codex-mobile/caddy run --config ./Caddyfile
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

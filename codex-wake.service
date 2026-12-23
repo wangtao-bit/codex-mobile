@@ -1,0 +1,16 @@
+[Unit]
+Description=Codex Mobile private Wake-on-LAN page
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=%h/.config/codex-wake/target
+ExecStart=/usr/bin/python3 -Bu %h/.local/share/codex-wake/wake_relay.py ${TARGET_MAC}
+RuntimeDirectory=codex-wake
+RuntimeDirectoryMode=0700
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

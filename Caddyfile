@@ -1,0 +1,33 @@
+{
+	admin off
+	persist_config off
+	auto_https disable_redirects
+	https_port 19443
+	default_sni {$RELAY_HOST}
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			idle 90s
+		}
+		max_header_size 32KB
+	}
+}
+
+https://{$RELAY_HOST} {
+	bind 127.0.0.1
+	tls {
+		issuer acme {
+			dir https://acme-v02.api.letsencrypt.org/directory
+			profile shortlived
+			disable_http_challenge
+		}
+	}
+	reverse_proxy unix/{$XDG_RUNTIME_DIR}/codex-mobile/relay.sock {
+		header_up Host localhost
+		header_up X-Forwarded-Host {$RELAY_HOST}
+		header_up X-Forwarded-Proto https
+		header_up -Forwarded
+		header_up -X-Forwarded-For
+	}
+}

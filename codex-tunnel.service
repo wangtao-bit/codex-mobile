@@ -1,0 +1,14 @@
+[Unit]
+Description=Codex Mobile private SSH transport
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=%h/.config/codex-mobile/relay.env
+ExecStart=/usr/bin/ssh -F /dev/null -NT -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 -o ServerAliveInterval=8 -o ServerAliveCountMax=3 -o TCPKeepAlive=yes -i %h/.config/codex-mobile/relay_ed25519 -R /var/lib/codex-relay/forward/https.sock:127.0.0.1:19443 codex-relay@${RELAY_HOST}
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

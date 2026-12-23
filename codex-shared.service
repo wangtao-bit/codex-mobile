@@ -1,0 +1,17 @@
+[Unit]
+Description=Local Codex App Server for desktop and mobile
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/mobile codex
+RuntimeDirectory=codex-shared
+RuntimeDirectoryMode=0700
+UMask=0077
+Environment=CODEX_MCP_NODE_PATH=/usr/lib/chatgpt/resources/node
+ExecStart=/usr/lib/chatgpt/resources/codex -c features.code_mode_host=true app-server -c plugins.codex-app-tools@openai-bundled.mcp_servers.codex_app.enabled=true --listen unix://%t/codex-shared/app.sock
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=25
+
+[Install]
+WantedBy=default.target
