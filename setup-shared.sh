@@ -21,11 +21,16 @@ src = Path('/usr/share/applications/chatgpt.desktop')
 if src.is_file():
     dest = Path.home()/'.local/share/applications'/src.name
     tag = 'X-Codex-Mobile-Shared=true'
-    if dest.is_symlink() or (dest.exists() and tag not in dest.read_text().splitlines()):
-        raise SystemExit('已有自定义 ChatGPT 启动器，未覆盖。请核对后再配置。')
+    if dest.is_symlink():
+        raise SystemExit('已有符号链接形式的 ChatGPT 启动器，未覆盖。请先移除或改为普通文件。')
     text = src.read_text()
     if 'Exec=chatgpt %U\n' not in text:
         raise SystemExit('桌面启动命令已变化，请先核对。')
+    if dest.exists() and tag not in dest.read_text().splitlines():
+        backup = dest.with_name(dest.name + '.before-codex-mobile')
+        if backup.exists() or backup.is_symlink():
+            raise SystemExit(f'已有备份文件 {backup}，未覆盖。请先核对。')
+        os.replace(dest, backup)
     dest.parent.mkdir(parents=True, exist_ok=True)
     launcher = str(Path.cwd()/'shared_cli.py')
     if any(x in launcher for x in '\n"$`%\\'):
