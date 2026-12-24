@@ -59,4 +59,9 @@ for _ in {1..50}; do
   fi
   sleep 3
 done
-fail '尚未连通。请核对原电脑登记结果、网络与 DNS，然后运行 bash start.sh status 和 bash start.sh pair。'
+echo '安装超时，下面显示三个服务状态及最近日志。' >&2
+systemctl --user --no-pager --full status \
+  codex-mobile.service codex-node-tunnel.service codex-node-https.service >&2 || true
+journalctl --user --no-pager -u codex-mobile.service \
+  -u codex-node-tunnel.service -u codex-node-https.service -n 60 >&2 || true
+fail '请先检查上述日志。若证书或 DNS 暂时失败，修复网络后运行 bash join-computer.sh 重试；此编号和云端登记会保留。'

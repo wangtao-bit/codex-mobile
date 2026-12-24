@@ -9,11 +9,34 @@ from aiohttp.test_utils import TestClient, TestServer
 from bridge import Bridge, Problem
 from machines import authorized, hostname, identify, node_number, port, routes
 from mobile_service import relay_host
+from relay_nodes import LEGACY_RULES, RULES, node_config, verify_node_config
 from server import COOKIE, Pairing, make_app
 
 
 def key():
     return base64.b64encode(b"\0\0\0\x0bssh-ed25519\0\0\0\x20" + os.urandom(32)).decode()
+
+
+class RelayForwarding(unittest.TestCase):
+    def test_override_only_for_node(self):
+        initial = "GatewayPorts no\nPermitListen none\n"
+        expected = initial + RULES
+        self.assertEqual(node_config(initial), expected)
+        self.assertEqual(node_config(initial + LEGACY_RULES), expected)
+        self.assertEqual(node_config(expected), expected)
+        self.assertIn("PermitListen 127.0.0.1:*", RULES)
+        with self.assertRaises(SystemExit):
+            node_config(initial + "Match User codex-node\n    PermitListen none\n")
+
+    def test_reject_inherited_deny_or_unrestricted_forwarding(self):
+        options = ("maxsessions 0\nallowtcpforwarding remote\ngatewayports no\n"
+                   "allowstreamlocalforwarding no\nauthenticationmethods publickey\n")
+        with patch("relay_nodes.output", return_value=options + "permitlisten 127.0.0.1:*"):
+            verify_node_config()
+        for value in ("none", "any"):
+            with patch("relay_nodes.output", return_value=options + "permitlisten " + value):
+                with self.assertRaises(SystemExit):
+                    verify_node_config()
 
 
 class Computers(unittest.IsolatedAsyncioTestCase):

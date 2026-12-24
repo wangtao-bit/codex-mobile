@@ -22,7 +22,7 @@ UNIT = """[Service]
 ExecStart=
 ExecStart=/usr/sbin/haproxy -db -f /etc/codex-mobile-routing.cfg
 """
-RULES = """
+LEGACY_RULES = """
 # Codex Mobile additional computers
 Match User codex-node
     AuthenticationMethods publickey
@@ -36,6 +36,9 @@ Match User codex-node
     PermitTunnel no
     ClientAliveInterval 10
     ClientAliveCountMax 3
+"""
+RULES = LEGACY_RULES + """    # Individual authorized keys restrict the exact loopback port.
+    PermitListen 127.0.0.1:*
 """
 
 
@@ -63,6 +66,23 @@ def require(condition, message):
         raise SystemExit(message)
 
 
+def node_config(original):
+    if RULES in original:
+        return original
+    if original.endswith(LEGACY_RULES):
+        return original.removesuffix(LEGACY_RULES) + RULES
+    require("Match User codex-node" not in original, "已有不同的电脑转发规则，未覆盖")
+    return original + RULES
+
+
+def verify_node_config():
+    effective = output("/usr/sbin/sshd", "-T", "-C", "user=codex-node,host=localhost,addr=127.0.0.1")
+    for setting in ("maxsessions 0", "allowtcpforwarding remote", "gatewayports no",
+                    "allowstreamlocalforwarding no", "authenticationmethods publickey",
+                    "permitlisten 127.0.0.1:*"):
+        require(setting in effective.splitlines(), "转发限制未生效 " + setting)
+
+
 def install():
     if not Path("/usr/sbin/haproxy").is_file():
         # Only the socket-activated codex-relay unit should run this binary.
@@ -85,22 +105,20 @@ def install():
         require(not directory.is_symlink(), "请检查中转目录")
         run("install", "-d", "-m", "0750", "-o", "root", "-g", "codex-node", str(directory))
     original = SSH.read_text()
-    if RULES not in original:
-        require("Match User codex-node" not in original, "已有不同的电脑转发规则，未覆盖")
+    updated = node_config(original)
+    if updated != original:
         with tempfile.NamedTemporaryFile(prefix="sshd_config.before-nodes.", dir=SSH.parent, delete=False) as f:
             shutil.copyfile(SSH, f.name)
         try:
-            with SSH.open("a") as f:
-                f.write(RULES)
+            SSH.write_text(updated)
             run("/usr/sbin/sshd", "-t")
+            verify_node_config()
             run("systemctl", "reload", "ssh")
         except BaseException:
             SSH.write_text(original)
             raise
-    effective = output("/usr/sbin/sshd", "-T", "-C", "user=codex-node,host=localhost,addr=127.0.0.1")
-    for setting in ("maxsessions 0", "allowtcpforwarding remote", "gatewayports no",
-                    "allowstreamlocalforwarding no", "authenticationmethods publickey"):
-        require(setting in effective.splitlines(), "转发限制未生效 " + setting)
+    else:
+        verify_node_config()
     return account.pw_gid
 
 
@@ -138,6 +156,7 @@ def update(op, arg):
     if op == "add":
         number = identify(arg)
         if arg in keys:
+            install()
             print("已经登记", number)
             return
         require(not output("ss", "-H", "-ltn", f"sport = :{port(number)}"), "该端口已占用，请换一组新密钥")
